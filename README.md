@@ -2,7 +2,7 @@
 
 - **Author:** Eduard Ungureanu
 - **Version:** 1.0.0
-- **Requires at least:** Divi 4 (v4.27) or Divi 5 (v5.0 Beta 2)
+- **Requires at least:** Divi 4 (v4.27) or Divi 5 (v5.0.0)
 - **License:** GPLv2 or later
 - **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
