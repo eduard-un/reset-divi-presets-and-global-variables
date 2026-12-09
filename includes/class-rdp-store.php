@@ -99,6 +99,9 @@ final class RDP_Store {
 		$options[ $key ] = $value;
 		update_option( self::theme_option_name(), $options );
 		self::invalidate( self::theme_option_name() );
+		if ( isset( $GLOBALS['et_theme_options'] ) && is_array( $GLOBALS['et_theme_options'] ) ) {
+			$GLOBALS['et_theme_options'][ $key ] = $value;
+		}
 	}
 
 	/**
@@ -112,6 +115,9 @@ final class RDP_Store {
 		unset( $options[ $key ] );
 		update_option( self::theme_option_name(), $options );
 		self::invalidate( self::theme_option_name() );
+		if ( isset( $GLOBALS['et_theme_options'] ) && is_array( $GLOBALS['et_theme_options'] ) ) {
+			unset( $GLOBALS['et_theme_options'][ $key ] );
+		}
 		return true;
 	}
 

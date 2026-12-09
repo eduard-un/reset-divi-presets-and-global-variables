@@ -8,6 +8,8 @@ if ( ! defined( 'WPINC' ) ) {
 
 final class RDP_Resetter {
 
+	const TYPES = [ 'colors', 'fonts', 'gradients', 'images', 'links', 'numbers', 'strings' ];
+
 	/**
 	 * Count preset items in one D5 section ('module' or 'group') of the stored presets.
 	 */
@@ -82,6 +84,209 @@ final class RDP_Resetter {
 		$count = self::remove_d4_presets();
 		update_option( RDP_Store::name( 'builder_is_legacy_presets_imported_to_d5' ), 'yes', false );
 		return $count;
+	}
+
+	private static function count_list( array $source, string $key ): int {
+		return isset( $source[ $key ] ) && is_array( $source[ $key ] ) ? count( $source[ $key ] ) : 0;
+	}
+
+	private static function global_colors(): array {
+		$data = RDP_Store::theme_get( 'et_global_data' );
+		return ( is_array( $data ) && isset( $data['global_colors'] ) && is_array( $data['global_colors'] ) ) ? $data['global_colors'] : [];
+	}
+
+	private static function count_all_variables(): int {
+		$count = 0;
+		foreach ( RDP_Store::get( 'global_variables' ) as $items ) {
+			$count += is_array( $items ) ? count( $items ) : 0;
+		}
+		return $count;
+	}
+
+	public static function remove_colors(): int {
+		$count = count( self::global_colors() );
+		RDP_Store::theme_set( 'et_global_data', [ 'global_colors' => [] ] );
+		RDP_Store::theme_unset( 'et_global_colors' );
+		return $count;
+	}
+
+	public static function remove_variable_type( string $type ): int {
+		if ( 'colors' === $type || ! in_array( $type, self::TYPES, true ) ) {
+			throw new InvalidArgumentException( 'Unknown variable type: ' . $type );
+		}
+		$vars  = RDP_Store::get( 'global_variables' );
+		$count = self::count_list( $vars, $type );
+		if ( array_key_exists( $type, $vars ) ) {
+			unset( $vars[ $type ] );
+			RDP_Store::set( 'global_variables', $vars );
+		}
+		return $count;
+	}
+
+	public static function remove_all_variables(): int {
+		$count = self::count_all_variables();
+		$count += self::remove_colors();
+		RDP_Store::delete( 'global_variables' );
+		return $count;
+	}
+
+	private static function count_config_type( $c ): int {
+		return is_array( $c ) ? self::count_list( $c, 'modes' ) + self::count_list( $c, 'groups' ) : 0;
+	}
+
+	public static function remove_type_configuration( string $type ): int {
+		$config = RDP_Store::get( 'variable_configuration' );
+		if ( ! array_key_exists( $type, $config ) ) {
+			return 0;
+		}
+		$count = self::count_config_type( $config[ $type ] );
+		unset( $config[ $type ] );
+		RDP_Store::set( 'variable_configuration', $config );
+		return $count;
+	}
+
+	public static function remove_all_configuration(): int {
+		$count = self::count_modes() + self::count_groups();
+		RDP_Store::delete( 'variable_configuration' );
+		return $count;
+	}
+
+	/**
+	 * Remove one key from every type of the variable configuration, dropping emptied types.
+	 *
+	 * @param string[] $unset Keys to unset from each type.
+	 * @param string   $count_key Key whose list length is counted.
+	 */
+	private static function strip_configuration( array $unset, string $count_key ): int {
+		$config = RDP_Store::get( 'variable_configuration' );
+		$count  = 0;
+		foreach ( $config as $type => $c ) {
+			if ( ! is_array( $c ) ) {
+				continue;
+			}
+			$count += self::count_list( $c, $count_key );
+			foreach ( $unset as $key ) {
+				unset( $c[ $key ] );
+			}
+			if ( self::count_config_type( $c ) > 0 ) {
+				$config[ $type ] = $c;
+			} else {
+				unset( $config[ $type ] );
+			}
+		}
+		if ( $count > 0 ) {
+			RDP_Store::set( 'variable_configuration', $config );
+		}
+		return $count;
+	}
+
+	public static function remove_modes(): int {
+		return self::strip_configuration( [ 'modes', 'defaultModeId' ], 'modes' );
+	}
+
+	public static function remove_groups(): int {
+		return self::strip_configuration( [ 'groups' ], 'groups' );
+	}
+
+	public static function count_modes(): int {
+		$count = 0;
+		foreach ( RDP_Store::get( 'variable_configuration' ) as $c ) {
+			$count += is_array( $c ) ? self::count_list( $c, 'modes' ) : 0;
+		}
+		return $count;
+	}
+
+	public static function count_groups(): int {
+		$count = 0;
+		foreach ( RDP_Store::get( 'variable_configuration' ) as $c ) {
+			$count += is_array( $c ) ? self::count_list( $c, 'groups' ) : 0;
+		}
+		return $count;
+	}
+
+	public static function count_variables( string $type ): array {
+		$items = 'colors' === $type ? self::global_colors() : ( RDP_Store::get( 'global_variables' )[ $type ] ?? [] );
+		$out   = [ 'active' => 0, 'archived' => 0 ];
+		foreach ( is_array( $items ) ? $items : [] as $item ) {
+			$status = is_array( $item ) && isset( $item['status'] ) ? $item['status'] : null;
+			if ( 'archived' === $status || 'inactive' === $status ) {
+				$out['archived']++;
+			} else {
+				$out['active']++;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Apply default-mode definitions to the variable values they describe.
+	 *
+	 * @return array{vars:array,colors:array,count:int,vars_changed:bool,colors_changed:bool}
+	 */
+	private static function plan_bake(): array {
+		$vars   = RDP_Store::get( 'global_variables' );
+		$data   = RDP_Store::theme_get( 'et_global_data' );
+		$data   = is_array( $data ) ? $data : [];
+		$colors = isset( $data['global_colors'] ) && is_array( $data['global_colors'] ) ? $data['global_colors'] : [];
+		$gd     = '\ET\Builder\Packages\GlobalData\GlobalData';
+		$result = [ 'vars' => $vars, 'data' => $data, 'count' => 0, 'vars_changed' => false, 'colors_changed' => false ];
+
+		foreach ( RDP_Store::get( 'variable_configuration' ) as $type => $c ) {
+			if ( ! is_array( $c ) || empty( $c['modes'] ) || empty( $c['defaultModeId'] ) || ! is_array( $c['modes'] ) ) {
+				continue;
+			}
+			$default = null;
+			foreach ( $c['modes'] as $mode ) {
+				if ( is_array( $mode ) && isset( $mode['id'] ) && $mode['id'] === $c['defaultModeId'] ) {
+					$default = $mode;
+					break;
+				}
+			}
+			if ( ! $default ) {
+				continue;
+			}
+			foreach ( (array) ( $default['definitions'] ?? [] ) as $id => $definition ) {
+				if ( 'colors' === $type && class_exists( $gd ) && isset( $gd::$customizer_colors[ $id ] ) ) {
+					continue;
+				}
+				if ( 'fonts' === $type && class_exists( $gd ) && isset( $gd::$customizer_fonts[ $id ] ) ) {
+					continue;
+				}
+				if ( 'colors' === $type ) {
+					if ( ! isset( $colors[ $id ] ) || ! is_array( $colors[ $id ] ) || ( $colors[ $id ]['color'] ?? null ) === $definition ) {
+						continue;
+					}
+					$colors[ $id ]['color']       = $definition;
+					$result['colors_changed'] = true;
+				} else {
+					if ( ! isset( $vars[ $type ][ $id ] ) || ! is_array( $vars[ $type ][ $id ] ) || ( $vars[ $type ][ $id ]['value'] ?? null ) === $definition ) {
+						continue;
+					}
+					$vars[ $type ][ $id ]['value'] = $definition;
+					$result['vars_changed']        = true;
+				}
+				$result['count']++;
+			}
+		}
+		$data['global_colors'] = $colors;
+		$result['vars']        = $vars;
+		$result['data']        = $data;
+		return $result;
+	}
+
+	public static function count_bakeable(): int {
+		return self::plan_bake()['count'];
+	}
+
+	public static function bake_default_modes(): int {
+		$plan = self::plan_bake();
+		if ( $plan['vars_changed'] ) {
+			RDP_Store::set( 'global_variables', $plan['vars'] );
+		}
+		if ( $plan['colors_changed'] ) {
+			RDP_Store::theme_set( 'et_global_data', $plan['data'] );
+		}
+		return $plan['count'];
 	}
 
 	public static function clear_caches(): void {

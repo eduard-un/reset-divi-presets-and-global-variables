@@ -35,3 +35,16 @@ function test_store_theme_keys() {
 	rdp_assert_same( null, RDP_Store::theme_get( 'rdp_probe' ) );
 	rdp_assert_true( is_array( get_option( 'et_divi' ) ) );
 }
+function test_store_theme_set_syncs_divi_global() {
+	global $et_theme_options;
+	$saved = $et_theme_options;
+	$et_theme_options = is_array( $et_theme_options ) ? $et_theme_options : [];
+	try {
+		RDP_Store::theme_set( 'rdp_probe', 'x' );
+		rdp_assert_same( 'x', $GLOBALS['et_theme_options']['rdp_probe'] );
+		rdp_assert_true( RDP_Store::theme_unset( 'rdp_probe' ) );
+		rdp_assert_same( false, array_key_exists( 'rdp_probe', $GLOBALS['et_theme_options'] ) );
+	} finally {
+		$et_theme_options = $saved;
+	}
+}
