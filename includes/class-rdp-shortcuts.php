@@ -30,7 +30,13 @@ class RDP_Shortcuts {
 		if ( ! is_array( $stored ) ) {
 			return $defaults;
 		}
-		return array_merge( $defaults, array_intersect_key( $stored, $defaults ) );
+		$stored = array_filter(
+			array_intersect_key( $stored, $defaults ),
+			static function ( $combo ) {
+				return is_string( $combo ) && self::is_valid( $combo );
+			}
+		);
+		return array_merge( $defaults, $stored );
 	}
 
 	public static function is_valid( string $combo ): bool {
@@ -49,38 +55,45 @@ class RDP_Shortcuts {
 	}
 
 	/**
+	 * Replace the user's shortcuts. $input is the FULL map: any known id
+	 * omitted from it is reset to its default. Unknown ids are dropped.
+	 * Duplicates are checked against the effective map, defaults included.
+	 *
 	 * @param array<string,mixed> $input Action id => combo.
 	 * @return true|WP_Error
 	 */
 	public static function save( int $user_id, array $input ) {
 		$defaults = self::defaults();
-		$clean    = [];
-		$seen     = [];
+		$valid    = [];
 
 		foreach ( array_intersect_key( $input, $defaults ) as $id => $combo ) {
-			$combo = is_string( $combo ) ? $combo : '';
-			if ( ! self::is_valid( $combo ) ) {
+			if ( ! is_string( $combo ) || ! self::is_valid( $combo ) ) {
 				return new WP_Error(
 					'rdp_invalid_shortcut',
 					__( 'That shortcut is not valid. Use Ctrl, Alt or Meta plus one key.', 'reset-divi-presets' ),
 					[ 'status' => 400, 'action' => $id ]
 				);
 			}
-			if ( '' !== $combo ) {
-				if ( isset( $seen[ $combo ] ) ) {
-					return new WP_Error(
-						'rdp_duplicate_shortcut',
-						__( 'Each shortcut can only be assigned once.', 'reset-divi-presets' ),
-						[ 'status' => 400, 'action' => $id, 'other' => $seen[ $combo ] ]
-					);
-				}
-				$seen[ $combo ] = $id;
-			}
-			if ( $combo !== $defaults[ $id ] ) {
-				$clean[ $id ] = $combo;
-			}
+			$valid[ $id ] = $combo;
 		}
 
+		$effective = array_merge( $defaults, $valid );
+		$seen      = [];
+		foreach ( $effective as $id => $combo ) {
+			if ( '' === $combo ) {
+				continue;
+			}
+			if ( isset( $seen[ $combo ] ) ) {
+				return new WP_Error(
+					'rdp_duplicate_shortcut',
+					__( 'Each shortcut can only be assigned once.', 'reset-divi-presets' ),
+					[ 'status' => 400, 'action' => $id, 'other' => $seen[ $combo ] ]
+				);
+			}
+			$seen[ $combo ] = $id;
+		}
+
+		$clean = array_diff_assoc( $effective, $defaults );
 		if ( $clean ) {
 			update_user_meta( $user_id, self::META_KEY, $clean );
 		} else {
