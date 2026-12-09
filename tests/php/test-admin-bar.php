@@ -29,40 +29,55 @@ function test_action_node_carries_hint() {
 	rdp_assert_true( false !== strpos( $bar->get_node( 'rdp-root' )->title, 'data-rdp-shortcut="Alt+Shift+R"' ) );
 }
 
-function test_no_menu_or_assets_for_editor() {
+function rdp_enqueue_as( callable $login, array $get = [] ): array {
 	$orig = get_current_user_id();
-	rdp_as_editor();
-	show_admin_bar( true );
+	$old_get = $_GET;
+	$login();
 	add_filter( 'show_admin_bar', '__return_true' );
-	$bar = rdp_test_admin_bar();
-	RDP_Admin_Bar::add_nodes( $bar );
-	rdp_assert_same( null, $bar->get_node( 'rdp-root' ) );
-	do_action( 'wp_enqueue_scripts' );
-	$enqueued = wp_script_is( 'rdp-ui', 'enqueued' );
-	wp_dequeue_script( 'rdp-ui' );
-	wp_dequeue_script( 'rdp-keys' );
-	remove_filter( 'show_admin_bar', '__return_true' );
-	wp_set_current_user( $orig );
-	rdp_assert_same( false, $enqueued );
+	try {
+		$_GET = array_merge( $_GET, $get );
+		$bar  = rdp_test_admin_bar();
+		RDP_Admin_Bar::add_nodes( $bar );
+		do_action( 'wp_enqueue_scripts' );
+		$scripts = wp_scripts();
+		return [
+			'root'    => $bar->get_node( 'rdp-root' ),
+			'ui'      => wp_script_is( 'rdp-ui', 'enqueued' ),
+			'keys'    => wp_script_is( 'rdp-keys', 'registered' ),
+			'data'    => (string) $scripts->get_data( 'rdp-ui', 'data' ),
+			'before'  => implode( '', (array) $scripts->get_data( 'rdp-ui', 'before' ) ),
+		];
+	} finally {
+		$_GET = $old_get;
+		wp_dequeue_script( 'rdp-ui' );
+		wp_dequeue_script( 'rdp-keys' );
+		wp_deregister_script( 'rdp-ui' );
+		wp_deregister_script( 'rdp-keys' );
+		remove_filter( 'show_admin_bar', '__return_true' );
+		wp_set_current_user( $orig );
+	}
+}
+
+function test_no_menu_or_assets_for_editor() {
+	$r = rdp_enqueue_as( 'rdp_as_editor' );
+	rdp_assert_same( null, $r['root'] );
+	rdp_assert_same( false, $r['ui'] );
 }
 
 function test_assets_enqueued_for_admin() {
-	$orig = get_current_user_id();
-	rdp_as_admin();
-	show_admin_bar( true );
-	add_filter( 'show_admin_bar', '__return_true' );
-	do_action( 'wp_enqueue_scripts' );
-	$ui   = wp_script_is( 'rdp-ui', 'enqueued' );
-	$keys = wp_script_is( 'rdp-keys', 'registered' );
-	$data = wp_scripts()->get_data( 'rdp-ui', 'data' );
-	wp_dequeue_script( 'rdp-ui' );
-	wp_dequeue_script( 'rdp-keys' );
-	remove_filter( 'show_admin_bar', '__return_true' );
-	wp_set_current_user( $orig );
-	rdp_assert_same( true, $ui );
-	rdp_assert_same( true, $keys );
-	rdp_assert_true( false !== strpos( (string) $data, 'RDP_DATA' ) );
-	rdp_assert_true( false !== strpos( (string) $data, 'Unsaved changes in the builder will be lost' ) );
+	$r = rdp_enqueue_as( 'rdp_as_admin' );
+	rdp_assert_same( true, $r['ui'] );
+	rdp_assert_same( true, $r['keys'] );
+	rdp_assert_true( false !== strpos( $r['data'], 'RDP_DATA' ) );
+	rdp_assert_true( false !== strpos( $r['data'], 'Unsaved changes in the builder will be lost' ) );
+}
+
+function test_is_visual_builder_is_real_boolean() {
+	$r = rdp_enqueue_as( 'rdp_as_admin' );
+	rdp_assert_true( false !== strpos( $r['before'], 'RDP_DATA.isVisualBuilder = false;' ) );
+	rdp_assert_true( false === strpos( $r['data'], 'isVisualBuilder' ) );
+	$r = rdp_enqueue_as( 'rdp_as_admin', [ 'et_fb' => '1' ] );
+	rdp_assert_true( false !== strpos( $r['before'], 'RDP_DATA.isVisualBuilder = true;' ) );
 }
 
 function test_v1_get_action_is_inert() {

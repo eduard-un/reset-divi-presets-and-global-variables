@@ -27,6 +27,7 @@ class RDP_Admin_Bar {
 			return;
 		}
 
+		$context   = RDP_Actions::context();
 		$actions   = RDP_Actions::all();
 		$shortcuts = RDP_Shortcuts::for_user( get_current_user_id() );
 
@@ -41,7 +42,7 @@ class RDP_Admin_Bar {
 			'variables' => __( 'Divi 5 Global Variables', 'reset-divi-presets' ),
 			'modes'     => __( 'Variable Modes & Groups', 'reset-divi-presets' ),
 		];
-		if ( 'd5' === RDP_Actions::context() ) {
+		if ( 'd5' === $context ) {
 			foreach ( $groups as $key => $label ) {
 				$bar->add_node( [
 					'id'     => 'rdp-group-' . $key,
@@ -53,7 +54,7 @@ class RDP_Admin_Bar {
 		}
 
 		foreach ( $actions as $id => $action ) {
-			$parent = isset( $groups[ $action['group'] ] ) && 'd5' === RDP_Actions::context() ? 'rdp-group-' . $action['group'] : 'rdp-root';
+			$parent = isset( $groups[ $action['group'] ] ) && 'd5' === $context ? 'rdp-group-' . $action['group'] : 'rdp-root';
 			$class  = in_array( $id, [ 'd5_all_presets', 'gv_all' ], true ) ? 'rdp-action rdp-separated' : 'rdp-action';
 			$bar->add_node( [
 				'id'     => 'rdp-action-' . $id,
@@ -77,11 +78,14 @@ class RDP_Admin_Bar {
 			'nonce'           => wp_create_nonce( 'wp_rest' ),
 			'actions'         => RDP_Actions::public_list(),
 			'shortcuts'       => RDP_Shortcuts::for_user( get_current_user_id() ),
-			'isVisualBuilder' => isset( $_GET['et_fb'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			'cssUrl'          => RDP_URL . 'assets/css/rdp-popup.css?ver=' . RDP_VERSION,
 			'settingsUrl'     => admin_url( 'tools.php?page=reset-divi-presets' ),
 			'i18n'            => self::i18n(),
 		] );
+
+		// wp_localize_script casts top-level scalars to strings, so set the boolean separately.
+		$is_vb = isset( $_GET['et_fb'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		wp_add_inline_script( 'rdp-ui', 'RDP_DATA.isVisualBuilder = ' . wp_json_encode( $is_vb ) . ';', 'before' );
 
 		wp_add_inline_style( 'admin-bar', '#wpadminbar .rdp-separated{border-top:1px solid rgba(255,255,255,.2);margin-top:4px;padding-top:4px}#wpadminbar .rdp-hint{float:right;margin-left:24px;opacity:.6}#wpadminbar .rdp-hint:empty{display:none}' );
 	}
