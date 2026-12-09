@@ -217,6 +217,7 @@ class RDP_Actions {
 			[
 				self::step( 'vars.all', __( 'Removing all global variables', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_all_variables' ] ),
 				self::step( 'config.all', __( 'Removing all modes & groups', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_all_configuration' ] ),
+				self::step( 'colors.customizer', __( 'Restoring default theme colors', 'reset-divi-presets' ), [ 'RDP_Resetter', 'restore_customizer_colors' ] ),
 			],
 			static function (): array {
 				$counts = [];
@@ -228,6 +229,10 @@ class RDP_Actions {
 					if ( $c['archived'] ) {
 						$counts[] = self::count( sprintf( __( '%s: archived', 'reset-divi-presets' ), $label ), $c['archived'] );
 					}
+				}
+				$theme_colors = RDP_Resetter::count_customizer_colors_to_restore();
+				if ( $theme_colors > 0 ) {
+					$counts[] = self::count( __( 'Theme colors reset to defaults', 'reset-divi-presets' ), $theme_colors );
 				}
 				return $counts;
 			}

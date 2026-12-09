@@ -8,6 +8,15 @@ if ( ! defined( 'WPINC' ) ) {
 
 final class RDP_Resetter {
 
+	/** Customizer-backed theme colors: et_divi option key => Divi default. */
+	const CUSTOMIZER_COLORS = [
+		'accent_color'           => '#2ea3f2',
+		'secondary_accent_color' => '#2ea3f2',
+		'header_color'           => '#666666',
+		'font_color'             => '#666666',
+		'link_color'             => '#2ea3f2',
+	];
+
 	const TYPES = [ 'colors', 'fonts', 'gradients', 'images', 'links', 'numbers', 'strings' ];
 
 	/**
@@ -287,6 +296,32 @@ final class RDP_Resetter {
 			RDP_Store::theme_set( 'et_global_data', $plan['data'] );
 		}
 		return $plan['count'];
+	}
+
+	private static function customizer_color_needs_restore( string $key, string $default ): bool {
+		$value = RDP_Store::theme_get( $key );
+		return ! is_string( $value ) || strtolower( trim( $value ) ) !== $default;
+	}
+
+	public static function count_customizer_colors_to_restore(): int {
+		$count = 0;
+		foreach ( self::CUSTOMIZER_COLORS as $key => $default ) {
+			if ( self::customizer_color_needs_restore( $key, $default ) ) {
+				$count++;
+			}
+		}
+		return $count;
+	}
+
+	public static function restore_customizer_colors(): int {
+		$written = 0;
+		foreach ( self::CUSTOMIZER_COLORS as $key => $default ) {
+			if ( self::customizer_color_needs_restore( $key, $default ) ) {
+				RDP_Store::theme_set( $key, $default );
+				$written++;
+			}
+		}
+		return $written;
 	}
 
 	public static function clear_caches(): void {

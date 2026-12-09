@@ -51,14 +51,14 @@ Option names below are `et_divi_*` rows in `wp_options` (the prefix follows the 
 | Reset All Presets | the whole `et_divi_builder_global_presets_d5` option plus the same legacy Divi 4 data |
 | Reset Global Colors | colors in `et_divi['et_global_data']` (left present but empty) and `et_global_colors`, plus the color modes and groups in `et_divi_variable_configuration` |
 | Reset Global Fonts / Gradients / Images / Links / Numbers / Text | that type's entries (active and archived) in `et_divi_global_variables`, plus that type's modes and groups in `et_divi_variable_configuration` |
-| Reset All Global Variables | all of the above: colors, `et_divi_global_variables` and `et_divi_variable_configuration` |
+| Reset All Global Variables | all of the above: colors, `et_divi_global_variables` and `et_divi_variable_configuration`. A final step (`colors.customizer`, "Restoring default theme colors") also sets the five Customizer-backed theme colors in `et_divi` back to Divi's defaults: `accent_color` `#2ea3f2`, `secondary_accent_color` `#2ea3f2`, `header_color` `#666666`, `font_color` `#666666`, `link_color` `#2ea3f2` |
 | Reset Variable Modes | every mode and default-mode setting in `et_divi_variable_configuration`. Each variable first keeps its default-mode value as its base value, so the site looks the same. Groups are kept |
 | Reset Variable Groups | every group in `et_divi_variable_configuration`. Variables become ungrouped. Modes are kept |
 | Reset Divi 4 Presets | `et_divi_builder_global_presets_ng` and its history (Divi 4 only) |
 
 After each reset Divi's caches and static resources are cleared. Resets are split into small idempotent steps, so a failed step can be retried.
 
-Never touched: page and post content, the Divi Customizer-backed colors and fonts, and `et_divi['divi_color_palette']`.
+Never touched: page and post content, the Divi Customizer fonts, and `et_divi['divi_color_palette']`. The five Customizer-backed theme colors are touched only by Reset All Global Variables, which restores them to Divi's defaults.
 
 ## The popup
 
