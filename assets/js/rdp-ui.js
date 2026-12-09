@@ -52,7 +52,7 @@
 	var card = null;
 	var state = null; // { mode, token, prevFocus, locked }
 	var token = 0;
-var carriedFocus = null; // focus target handed over from the palette to the next popup
+	var carriedFocus = null; // focus target handed over from the palette to the next popup
 
 	function ensureHost() {
 		if (host) {
@@ -77,7 +77,7 @@ var carriedFocus = null; // focus target handed over from the palette to the nex
 		});
 		backdrop.addEventListener('mousedown', function (e) {
 			if (e.target === backdrop && state && !state.locked) {
-				close();
+				dismiss();
 			}
 		});
 		document.body.appendChild(host);
@@ -97,6 +97,16 @@ var carriedFocus = null; // focus target handed over from the palette to the nex
 		}
 		state.mode = mode;
 		state.locked = !!locked;
+		state.onDismiss = null;
+	}
+
+	/** Close via the user's Close/Esc/backdrop; a stage may override what that does. */
+	function dismiss() {
+		if (state && state.onDismiss) {
+			state.onDismiss();
+		} else {
+			close();
+		}
 	}
 
 	function close() {
@@ -256,12 +266,36 @@ var carriedFocus = null; // focus target handed over from the palette to the nex
 			err.setAttribute('role', 'alert');
 			c.appendChild(err);
 			var retry = button(T.retry, 'primary', onRetry);
-			c.appendChild(actions([retry, button(T.close, '', close)]));
+			if (IS_VB && done > 0) {
+				// Some steps already changed data, so the builder's in-memory copy is stale.
+				state.onDismiss = function () { reloadStage(id); };
+			}
+			c.appendChild(actions([retry, button(T.close, '', dismiss)]));
 			focusFirst(retry);
 		} else {
 			c.setAttribute('aria-busy', 'true');
 			focusFirst();
 		}
+	}
+
+	function scheduleReload() {
+		var t = token;
+		window.setTimeout(function () {
+			if (t === token) {
+				window.top.location.reload();
+			}
+		}, 1200);
+	}
+
+	/** Reload the builder after a partial failure, so it cannot save stale data back. */
+	function reloadStage(id) {
+		begin('done', true);
+		var c = newCard((DATA.actions[id] || {}).label);
+		var msg = el('p', 'muted', T.reloading);
+		msg.setAttribute('role', 'status');
+		c.appendChild(msg);
+		focusFirst();
+		scheduleReload();
 	}
 
 	function resultStage(id, removed) {
@@ -275,12 +309,7 @@ var carriedFocus = null; // focus target handed over from the palette to the nex
 		if (IS_VB) {
 			c.appendChild(el('p', 'muted', T.reloading));
 			focusFirst();
-			var t = token;
-			window.setTimeout(function () {
-				if (t === token) {
-					window.top.location.reload();
-				}
-			}, 1200);
+			scheduleReload();
 		} else {
 			var b = button(T.close, 'primary', close);
 			c.appendChild(actions([b]));
@@ -470,7 +499,7 @@ var carriedFocus = null; // focus target handed over from the palette to the nex
 				var handled = false;
 				if ('Escape' === e.key) {
 					if (!state.locked) {
-						close();
+						dismiss();
 					}
 					handled = true;
 				} else if ('Tab' === e.key) {
