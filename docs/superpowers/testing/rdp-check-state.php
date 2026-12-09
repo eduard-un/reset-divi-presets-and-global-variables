@@ -4,6 +4,8 @@
  *
  * Run: cd ~/Herd/d5 && wp eval-file wp-content/plugins/reset-divi-presets-and-global-variables-main/docs/superpowers/testing/rdp-check-state.php
  */
+defined( 'ABSPATH' ) || exit;
+
 global $wpdb;
 
 echo "== Counts ==\n";
@@ -29,4 +31,12 @@ $like = $wpdb->esc_like( 'et_divi_builder_presets_history_' ) . '%';
 echo str_pad( 'et_divi_builder_presets_history_* rows', 44 ) . $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $like ) ) . "\n";
 
 $divi = get_option( 'et_divi', [] );
-echo str_pad( "et_divi['et_global_data']", 44 ) . wp_json_encode( $divi['et_global_data'] ?? null ) . "\n";
+$gd   = $divi['et_global_data'] ?? null;
+if ( [ 'global_colors' => [] ] === $gd ) {
+	$gd_text = "['global_colors' => []]  (empty, as expected after Reset All)";
+} elseif ( is_array( $gd ) && isset( $gd['global_colors'] ) && is_array( $gd['global_colors'] ) ) {
+	$gd_text = count( $gd['global_colors'] ) . ' global colors';
+} else {
+	$gd_text = wp_json_encode( $gd );
+}
+echo str_pad( "et_divi['et_global_data']", 44 ) . $gd_text . "\n";
