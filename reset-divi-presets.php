@@ -23,6 +23,7 @@ require_once RDP_DIR . 'includes/class-rdp-store.php';
 require_once RDP_DIR . 'includes/class-rdp-resetter.php';
 require_once RDP_DIR . 'includes/class-rdp-actions.php';
 require_once RDP_DIR . 'includes/class-rdp-rest.php';
+require_once RDP_DIR . 'includes/class-rdp-shortcuts.php';
 
 add_action( 'rest_api_init', [ 'RDP_Rest', 'register' ] );
 
