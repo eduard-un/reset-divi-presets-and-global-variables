@@ -8,9 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class RDP_Actions {
 
-	const PRESET_WARNING   = 'Pages using these presets will lose that styling.';
-	const VARIABLE_WARNING = 'Pages and presets using these will lose that styling.';
-
 	/**
 	 * 'd5', 'd4' or '' (Divi not active).
 	 */
@@ -69,7 +66,7 @@ class RDP_Actions {
 	private static function action( string $id, string $label, string $group, array $steps, callable $counts ): array {
 		$steps[] = self::step(
 			'cache',
-			'Clearing cached CSS',
+			__( 'Clearing cached CSS', 'reset-divi-presets' ),
 			static function (): int {
 				RDP_Resetter::clear_caches();
 				return 0;
@@ -79,7 +76,9 @@ class RDP_Actions {
 			'id'      => $id,
 			'label'   => $label,
 			'group'   => $group,
-			'warning' => in_array( $group, [ 'presets', 'd4' ], true ) ? self::PRESET_WARNING : self::VARIABLE_WARNING,
+			'warning' => in_array( $group, [ 'presets', 'd4' ], true )
+				? __( 'Pages using these presets will lose that styling.', 'reset-divi-presets' )
+				: __( 'Pages and presets using these will lose that styling.', 'reset-divi-presets' ),
 			'steps'   => $steps,
 			'counts'  => $counts,
 		];
@@ -91,13 +90,13 @@ class RDP_Actions {
 
 	private static function type_labels(): array {
 		return [
-			'colors'    => 'Colors',
-			'fonts'     => 'Fonts',
-			'gradients' => 'Gradients',
-			'images'    => 'Images',
-			'links'     => 'Links',
-			'numbers'   => 'Numbers',
-			'strings'   => 'Text',
+			'colors'    => __( 'Colors', 'reset-divi-presets' ),
+			'fonts'     => __( 'Fonts', 'reset-divi-presets' ),
+			'gradients' => __( 'Gradients', 'reset-divi-presets' ),
+			'images'    => __( 'Images', 'reset-divi-presets' ),
+			'links'     => __( 'Links', 'reset-divi-presets' ),
+			'numbers'   => __( 'Numbers', 'reset-divi-presets' ),
+			'strings'   => __( 'Text', 'reset-divi-presets' ),
 		];
 	}
 
@@ -105,18 +104,18 @@ class RDP_Actions {
 		return [
 			'd4_presets' => self::action(
 				'd4_presets',
-				'Reset Divi 4 Presets',
+				__( 'Reset Divi 4 Presets', 'reset-divi-presets' ),
 				'd4',
-				[ self::step( 'd4.presets', 'Removing Divi 4 presets & history', [ 'RDP_Resetter', 'remove_d4_presets' ] ) ],
+				[ self::step( 'd4.presets', __( 'Removing Divi 4 presets & history', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_d4_presets' ] ) ],
 				static function (): array {
-					return [ self::count( 'Divi 4 presets', RDP_Resetter::count_d4_presets() ) ];
+					return [ self::count( __( 'Divi 4 presets', 'reset-divi-presets' ), RDP_Resetter::count_d4_presets() ) ];
 				}
 			),
 		];
 	}
 
 	private static function d5_actions(): array {
-		$legacy = self::step( 'legacy.d4', 'Removing Divi 4 preset leftovers', [ 'RDP_Resetter', 'clear_d4_preset_leftovers' ] );
+		$legacy = self::step( 'legacy.d4', __( 'Removing Divi 4 preset leftovers', 'reset-divi-presets' ), [ 'RDP_Resetter', 'clear_d4_preset_leftovers' ] );
 		$module = static function (): int {
 			return RDP_Resetter::count_d5_presets( 'module' );
 		};
@@ -128,47 +127,47 @@ class RDP_Actions {
 
 		$actions['d5_element_presets'] = self::action(
 			'd5_element_presets',
-			'Reset Element Presets',
+			__( 'Reset Element Presets', 'reset-divi-presets' ),
 			'presets',
 			[
-				self::step( 'presets.module', 'Removing element presets', static function (): int {
+				self::step( 'presets.module', __( 'Removing element presets', 'reset-divi-presets' ), static function (): int {
 					return RDP_Resetter::remove_d5_presets( 'module' );
 				} ),
 				$legacy,
 			],
 			static function () use ( $module ): array {
-				return [ self::count( 'Element presets', $module() ) ];
+				return [ self::count( __( 'Element presets', 'reset-divi-presets' ), $module() ) ];
 			}
 		);
 
 		$actions['d5_group_presets'] = self::action(
 			'd5_group_presets',
-			'Reset Option Group Presets',
+			__( 'Reset Option Group Presets', 'reset-divi-presets' ),
 			'presets',
 			[
-				self::step( 'presets.group', 'Removing option group presets', static function (): int {
+				self::step( 'presets.group', __( 'Removing option group presets', 'reset-divi-presets' ), static function (): int {
 					return RDP_Resetter::remove_d5_presets( 'group' );
 				} ),
 			],
 			static function () use ( $group ): array {
-				return [ self::count( 'Option group presets', $group() ) ];
+				return [ self::count( __( 'Option group presets', 'reset-divi-presets' ), $group() ) ];
 			}
 		);
 
 		$actions['d5_all_presets'] = self::action(
 			'd5_all_presets',
-			'Reset All Presets',
+			__( 'Reset All Presets', 'reset-divi-presets' ),
 			'presets',
 			[
-				self::step( 'presets.all', 'Removing all presets', static function (): int {
+				self::step( 'presets.all', __( 'Removing all presets', 'reset-divi-presets' ), static function (): int {
 					return RDP_Resetter::remove_d5_presets( null );
 				} ),
 				$legacy,
 			],
 			static function () use ( $module, $group ): array {
 				return [
-					self::count( 'Element presets', $module() ),
-					self::count( 'Option group presets', $group() ),
+					self::count( __( 'Element presets', 'reset-divi-presets' ), $module() ),
+					self::count( __( 'Option group presets', 'reset-divi-presets' ), $group() ),
 				];
 			}
 		);
@@ -176,28 +175,32 @@ class RDP_Actions {
 		$variable_counts = static function ( string $type ): array {
 			$c = RDP_Resetter::count_variables( $type );
 			return [
-				self::count( 'Active', $c['active'] ),
-				self::count( 'Archived / inactive', $c['archived'] ),
+				self::count( __( 'Active', 'reset-divi-presets' ), $c['active'] ),
+				self::count( __( 'Archived / inactive', 'reset-divi-presets' ), $c['archived'] ),
 			];
 		};
 
 		foreach ( self::type_labels() as $type => $label ) {
-			$lower = strtolower( $label );
+			$lower        = strtolower( $label );
+			$config_label = 'colors' === $type
+				? __( 'Removing color modes & groups', 'reset-divi-presets' )
+				/* translators: %s: lowercase variable type label, e.g. fonts */
+				: sprintf( __( 'Removing %s modes & groups', 'reset-divi-presets' ), $lower );
 			$actions[ 'gv_' . $type ] = self::action(
 				'gv_' . $type,
-				'Reset Global ' . $label,
+				sprintf( __( 'Reset Global %s', 'reset-divi-presets' ), $label ),
 				'variables',
 				[
 					self::step(
 						'vars.' . $type,
-						'Removing global ' . $lower,
+						sprintf( __( 'Removing global %s', 'reset-divi-presets' ), $lower ),
 						'colors' === $type
 							? [ 'RDP_Resetter', 'remove_colors' ]
 							: static function () use ( $type ): int {
 								return RDP_Resetter::remove_variable_type( $type );
 							}
 					),
-					self::step( 'config.' . $type, 'Removing ' . $lower . ' modes & groups', static function () use ( $type ): int {
+					self::step( 'config.' . $type, $config_label, static function () use ( $type ): int {
 						return RDP_Resetter::remove_type_configuration( $type );
 					} ),
 				],
@@ -209,21 +212,21 @@ class RDP_Actions {
 
 		$actions['gv_all'] = self::action(
 			'gv_all',
-			'Reset All Global Variables',
+			__( 'Reset All Global Variables', 'reset-divi-presets' ),
 			'variables',
 			[
-				self::step( 'vars.all', 'Removing all global variables', [ 'RDP_Resetter', 'remove_all_variables' ] ),
-				self::step( 'config.all', 'Removing all modes & groups', [ 'RDP_Resetter', 'remove_all_configuration' ] ),
+				self::step( 'vars.all', __( 'Removing all global variables', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_all_variables' ] ),
+				self::step( 'config.all', __( 'Removing all modes & groups', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_all_configuration' ] ),
 			],
 			static function (): array {
 				$counts = [];
 				foreach ( self::type_labels() as $type => $label ) {
 					$c = RDP_Resetter::count_variables( $type );
 					if ( $c['active'] ) {
-						$counts[] = self::count( $label . ': active', $c['active'] );
+						$counts[] = self::count( sprintf( __( '%s: active', 'reset-divi-presets' ), $label ), $c['active'] );
 					}
 					if ( $c['archived'] ) {
-						$counts[] = self::count( $label . ': archived', $c['archived'] );
+						$counts[] = self::count( sprintf( __( '%s: archived', 'reset-divi-presets' ), $label ), $c['archived'] );
 					}
 				}
 				return $counts;
@@ -232,27 +235,27 @@ class RDP_Actions {
 
 		$actions['gv_modes'] = self::action(
 			'gv_modes',
-			'Reset Variable Modes',
+			__( 'Reset Variable Modes', 'reset-divi-presets' ),
 			'modes',
 			[
-				self::step( 'modes.bake', 'Keeping default mode values', [ 'RDP_Resetter', 'bake_default_modes' ] ),
-				self::step( 'modes.remove', 'Removing variable modes', [ 'RDP_Resetter', 'remove_modes' ] ),
+				self::step( 'modes.bake', __( 'Keeping default mode values', 'reset-divi-presets' ), [ 'RDP_Resetter', 'bake_default_modes' ] ),
+				self::step( 'modes.remove', __( 'Removing variable modes', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_modes' ] ),
 			],
 			static function (): array {
 				return [
-					self::count( 'Modes', RDP_Resetter::count_modes() ),
-					self::count( 'Variables keeping their default value', RDP_Resetter::count_bakeable() ),
+					self::count( __( 'Modes', 'reset-divi-presets' ), RDP_Resetter::count_modes() ),
+					self::count( __( 'Variables keeping their default value', 'reset-divi-presets' ), RDP_Resetter::count_bakeable() ),
 				];
 			}
 		);
 
 		$actions['gv_groups'] = self::action(
 			'gv_groups',
-			'Reset Variable Groups',
+			__( 'Reset Variable Groups', 'reset-divi-presets' ),
 			'modes',
-			[ self::step( 'groups.remove', 'Removing variable groups', [ 'RDP_Resetter', 'remove_groups' ] ) ],
+			[ self::step( 'groups.remove', __( 'Removing variable groups', 'reset-divi-presets' ), [ 'RDP_Resetter', 'remove_groups' ] ) ],
 			static function (): array {
-				return [ self::count( 'Groups', RDP_Resetter::count_groups() ) ];
+				return [ self::count( __( 'Groups', 'reset-divi-presets' ), RDP_Resetter::count_groups() ) ];
 			}
 		);
 

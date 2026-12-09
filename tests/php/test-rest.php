@@ -58,3 +58,10 @@ function test_rest_requires_manage_options() {
 	rdp_assert_same( 403, rdp_rest( 'POST', '/rdp/v1/actions/gv_all/steps/vars.all' )->get_status() );
 	rdp_assert_same( $before, get_option( 'et_divi_global_variables' ) );
 }
+
+function test_config_step_labels() {
+	$colors = RDP_Actions::get( 'gv_colors' );
+	rdp_assert_same( 'Removing color modes & groups', $colors['steps'][1]['label'] );
+	$fonts = RDP_Actions::get( 'gv_fonts' );
+	rdp_assert_same( 'Removing fonts modes & groups', $fonts['steps'][1]['label'] );
+}
