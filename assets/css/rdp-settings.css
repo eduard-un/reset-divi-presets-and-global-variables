@@ -1,0 +1,7 @@
+.rdp-settings .rdp-shortcuts { max-width: 820px; margin-bottom: 16px; }
+.rdp-settings .rdp-group-row th { background: #f6f7f7; font-weight: 600; }
+.rdp-settings .rdp-visible { width: 160px; cursor: default; }
+.rdp-settings .rdp-visible.rdp-recording { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.rdp-settings .rdp-warning { color: #646970; }
+.rdp-settings .rdp-warning.rdp-error { color: #b32d2e; }
+.rdp-settings .rdp-warning.rdp-warn { color: #8a5a00; }

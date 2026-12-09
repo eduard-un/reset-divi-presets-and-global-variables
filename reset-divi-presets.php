@@ -26,9 +26,7 @@ require_once RDP_DIR . 'includes/class-rdp-actions.php';
 require_once RDP_DIR . 'includes/class-rdp-rest.php';
 require_once RDP_DIR . 'includes/class-rdp-shortcuts.php';
 require_once RDP_DIR . 'includes/class-rdp-admin-bar.php';
-if ( file_exists( RDP_DIR . 'includes/class-rdp-settings-page.php' ) ) {
-	require_once RDP_DIR . 'includes/class-rdp-settings-page.php';
-}
+require_once RDP_DIR . 'includes/class-rdp-settings-page.php';
 
 add_action( 'rest_api_init', [ 'RDP_Rest', 'register' ] );
 
@@ -48,6 +46,4 @@ function rdp_activation_check() {
 }
 
 RDP_Admin_Bar::init();
-if ( class_exists( 'RDP_Settings_Page' ) ) {
-	RDP_Settings_Page::init();
-}
+RDP_Settings_Page::init();
