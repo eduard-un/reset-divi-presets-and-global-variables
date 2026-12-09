@@ -75,10 +75,18 @@ $rdp_tests  = array_values( array_filter(
 	}
 ) );
 
+if ( ! $rdp_tests ) {
+	WP_CLI::line( 'FAILED (no tests matched)' );
+	WP_CLI::halt( 1 );
+}
+
 $rdp_failed = 0;
 foreach ( $rdp_tests as $rdp_test ) {
 	$wpdb->query( 'START TRANSACTION' );
 	set_error_handler( static function ( $no, $str, $file, $line ) {
+		if ( ! ( error_reporting() & $no ) ) {
+			return false;
+		}
 		throw new ErrorException( $str, 0, $no, $file, $line );
 	} );
 	try {
