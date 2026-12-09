@@ -54,7 +54,7 @@ class RDP_Admin_Bar {
 
 		foreach ( $actions as $id => $action ) {
 			$parent = isset( $groups[ $action['group'] ] ) && 'd5' === RDP_Actions::context() ? 'rdp-group-' . $action['group'] : 'rdp-root';
-			$class  = 0 === strpos( $action['label'], 'Reset All' ) ? 'rdp-action rdp-separated' : 'rdp-action';
+			$class  = in_array( $id, [ 'd5_all_presets', 'gv_all' ], true ) ? 'rdp-action rdp-separated' : 'rdp-action';
 			$bar->add_node( [
 				'id'     => 'rdp-action-' . $id,
 				'title'  => '<span class="rdp-label">' . esc_html( $action['label'] ) . '</span>' . self::hint( $shortcuts[ $id ] ?? '' ),
