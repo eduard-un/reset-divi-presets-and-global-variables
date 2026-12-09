@@ -21,6 +21,10 @@ define( 'RDP_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once RDP_DIR . 'includes/class-rdp-store.php';
 require_once RDP_DIR . 'includes/class-rdp-resetter.php';
+require_once RDP_DIR . 'includes/class-rdp-actions.php';
+require_once RDP_DIR . 'includes/class-rdp-rest.php';
+
+add_action( 'rest_api_init', [ 'RDP_Rest', 'register' ] );
 
 /**
  * Block activation if the Divi theme is not active.
