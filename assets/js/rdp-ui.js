@@ -52,6 +52,7 @@
 	var card = null;
 	var state = null; // { mode, token, prevFocus, locked }
 	var token = 0;
+var carriedFocus = null; // focus target handed over from the palette to the next popup
 
 	function ensureHost() {
 		if (host) {
@@ -90,7 +91,8 @@
 		ensureHost();
 		if (!state) {
 			var active = document.activeElement;
-			state = { prevFocus: active && active !== document.body ? active : null };
+			state = { prevFocus: carriedFocus || (active && active !== document.body ? active : null) };
+			carriedFocus = null;
 			host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:block';
 		}
 		state.mode = mode;
@@ -305,6 +307,7 @@
 
 	function open(id) {
 		if (isOpen() || !DATA.actions || !DATA.actions[id]) {
+			carriedFocus = null;
 			return Promise.resolve();
 		}
 		var mine = ++token;
@@ -347,13 +350,18 @@
 
 	// ----------------------------------------------------------------- palette
 
-	function groupLabel(key) {
-		for (var i = 0; i < GROUPS.length; i++) {
-			if (GROUPS[i][0] === key) {
-				return T[GROUPS[i][1]];
+	/** Known groups first, then any other group found on the actions (header falls back to the key). */
+	function allGroups() {
+		var known = GROUPS.map(function (g) { return g[0]; });
+		var out = GROUPS.map(function (g) { return [g[0], T[g[1]] || g[0]]; });
+		Object.keys(DATA.actions).forEach(function (id) {
+			var key = DATA.actions[id].group;
+			if (known.indexOf(key) === -1) {
+				known.push(key);
+				out.push([key, T['group' + key.charAt(0).toUpperCase() + key.slice(1)] || key]);
 			}
-		}
-		return key;
+		});
+		return out;
 	}
 
 	function palette() {
@@ -383,8 +391,10 @@
 		var selected = 0;
 
 		function choose(id) {
+			var prev = state ? state.prevFocus : null;
 			close();
-			open(id);
+			carriedFocus = prev;
+			open(id).then(function () { carriedFocus = null; });
 		}
 
 		function mark(i) {
@@ -405,7 +415,7 @@
 			while (list.firstChild) {
 				list.removeChild(list.firstChild);
 			}
-			GROUPS.forEach(function (g) {
+			allGroups().forEach(function (g) {
 				var items = Object.keys(DATA.actions).filter(function (id) {
 					var a = DATA.actions[id];
 					return a.group === g[0] && (!q || String(a.label).toLowerCase().indexOf(q) !== -1);
@@ -413,7 +423,7 @@
 				if (!items.length) {
 					return;
 				}
-				list.appendChild(el('div', 'group-head', T[g[1]]));
+				list.appendChild(el('div', 'group-head', g[1]));
 				items.forEach(function (id) {
 					var row = el('div', 'row');
 					row.setAttribute('role', 'option');
@@ -535,7 +545,9 @@
 		if (root.tagName === 'IFRAME') {
 			watchFrame(root);
 		}
-		Array.prototype.forEach.call(root.querySelectorAll('iframe'), watchFrame);
+		if (root.nodeType === 9 || root.getElementsByTagName('iframe').length) {
+			Array.prototype.forEach.call(root.querySelectorAll('iframe'), watchFrame);
+		}
 	}
 
 	function onClick(e) {
