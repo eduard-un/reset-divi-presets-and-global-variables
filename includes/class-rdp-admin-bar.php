@@ -114,8 +114,8 @@ class RDP_Admin_Bar {
 			'nothingToReset'   => __( 'Nothing to reset.', 'reset-divi-presets' ),
 			'retry'            => __( 'Retry', 'reset-divi-presets' ),
 			'errorGeneric'     => __( 'Something went wrong. Please try again.', 'reset-divi-presets' ),
-			/* translators: %d: number of items removed */
-			'doneRemoved'      => __( 'Done. %d items removed.', 'reset-divi-presets' ),
+			/* translators: %d: number of items reset */
+			'doneRemoved'      => __( 'Done. %d items reset.', 'reset-divi-presets' ),
 			'doneNothing'      => __( 'Done. Nothing needed removing.', 'reset-divi-presets' ),
 			'reloading'        => __( 'Reloading builder…', 'reset-divi-presets' ),
 			'paletteTitle'     => __( 'Reset Divi Presets', 'reset-divi-presets' ),

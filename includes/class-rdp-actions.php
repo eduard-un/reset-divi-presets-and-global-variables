@@ -180,6 +180,20 @@ class RDP_Actions {
 			];
 		};
 
+		$type_config_counts = static function ( string $type, string $label ): array {
+			$cfg  = RDP_Resetter::count_type_configuration( $type );
+			$rows = [];
+			if ( $cfg['modes'] > 0 ) {
+				/* translators: %s: variable type label, e.g. Fonts */
+				$rows[] = self::count( sprintf( __( '%s: modes', 'reset-divi-presets' ), $label ), $cfg['modes'] );
+			}
+			if ( $cfg['groups'] > 0 ) {
+				/* translators: %s: variable type label, e.g. Fonts */
+				$rows[] = self::count( sprintf( __( '%s: groups', 'reset-divi-presets' ), $label ), $cfg['groups'] );
+			}
+			return $rows;
+		};
+
 		foreach ( self::type_labels() as $type => $label ) {
 			$lower        = strtolower( $label );
 			$config_label = 'colors' === $type
@@ -204,8 +218,8 @@ class RDP_Actions {
 						return RDP_Resetter::remove_type_configuration( $type );
 					} ),
 				],
-				static function () use ( $variable_counts, $type ): array {
-					return $variable_counts( $type );
+				static function () use ( $variable_counts, $type_config_counts, $type, $label ): array {
+					return array_merge( $variable_counts( $type ), $type_config_counts( $type, $label ) );
 				}
 			);
 		}
@@ -229,6 +243,14 @@ class RDP_Actions {
 					if ( $c['archived'] ) {
 						$counts[] = self::count( sprintf( __( '%s: archived', 'reset-divi-presets' ), $label ), $c['archived'] );
 					}
+				}
+				$modes = RDP_Resetter::count_modes();
+				if ( $modes > 0 ) {
+					$counts[] = self::count( __( 'Variable modes', 'reset-divi-presets' ), $modes );
+				}
+				$groups = RDP_Resetter::count_groups();
+				if ( $groups > 0 ) {
+					$counts[] = self::count( __( 'Variable groups', 'reset-divi-presets' ), $groups );
 				}
 				$theme_colors = RDP_Resetter::count_customizer_colors_to_restore();
 				if ( $theme_colors > 0 ) {

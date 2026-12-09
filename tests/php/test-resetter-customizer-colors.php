@@ -42,7 +42,7 @@ function test_customizer_colors_uppercase_default_counts_as_default() {
 	rdp_assert_same( '#2EA3F2', RDP_Store::theme_get( 'link_color' ) );
 }
 
-function test_customizer_colors_missing_or_non_string_is_restored() {
+function test_customizer_colors_missing_is_default_non_string_is_restored() {
 	foreach ( rdp_customizer_defaults() as $key => $default ) {
 		RDP_Store::theme_set( $key, $default );
 	}
@@ -50,9 +50,10 @@ function test_customizer_colors_missing_or_non_string_is_restored() {
 	unset( $opts['font_color'] );
 	update_option( 'et_divi', $opts );
 	RDP_Store::theme_set( 'link_color', [ 'x' ] );
-	rdp_assert_same( 2, RDP_Resetter::count_customizer_colors_to_restore() );
-	rdp_assert_same( 2, RDP_Resetter::restore_customizer_colors() );
-	rdp_assert_same( '#666666', RDP_Store::theme_get( 'font_color' ) );
+	rdp_assert_same( 1, RDP_Resetter::count_customizer_colors_to_restore() );
+	rdp_assert_same( 1, RDP_Resetter::restore_customizer_colors() );
+	rdp_assert_same( null, RDP_Store::theme_get( 'font_color' ) );
+	rdp_assert_same( false, array_key_exists( 'font_color', get_option( 'et_divi' ) ) );
 	rdp_assert_same( '#2ea3f2', RDP_Store::theme_get( 'link_color' ) );
 }
 
@@ -86,4 +87,16 @@ function test_rest_gv_all_colors_customizer_step_restores_defaults() {
 	rdp_assert_same( [ 'ok' => true, 'step' => 'colors.customizer', 'removed' => 2 ], $res->get_data() );
 	rdp_assert_same( '#2ea3f2', RDP_Store::theme_get( 'accent_color' ) );
 	rdp_assert_same( '#666666', RDP_Store::theme_get( 'header_color' ) );
+}
+
+function test_gv_all_preview_theme_colors_row_follows_defaults() {
+	rdp_as_admin();
+	foreach ( rdp_customizer_defaults() as $key => $default ) {
+		RDP_Store::theme_set( $key, $default );
+	}
+	$labels = wp_list_pluck( rdp_rest( 'GET', '/rdp/v1/actions/gv_all/preview' )->get_data()['counts'], 'label' );
+	rdp_assert_same( false, in_array( 'Theme colors reset to defaults', $labels, true ) );
+	RDP_Store::theme_set( 'accent_color', '#333333' );
+	$counts = rdp_rest( 'GET', '/rdp/v1/actions/gv_all/preview' )->get_data()['counts'];
+	rdp_assert_true( in_array( [ 'label' => 'Theme colors reset to defaults', 'value' => 1 ], $counts, true ) );
 }

@@ -65,3 +65,34 @@ function test_config_step_labels() {
 	$fonts = RDP_Actions::get( 'gv_fonts' );
 	rdp_assert_same( 'Removing fonts modes & groups', $fonts['steps'][1]['label'] );
 }
+
+function test_rest_preview_counts_include_modes_and_groups() {
+	rdp_as_admin();
+	update_option( 'et_divi_variable_configuration', [
+		'colors' => [ 'defaultModeId' => 'vm-a', 'modes' => [ [ 'id' => 'vm-a', 'definitions' => [] ] ] ],
+		'fonts'  => [ 'groups' => [ [ 'id' => 'vg-1', 'label' => 'A' ], [ 'id' => 'vg-2', 'label' => 'B' ] ] ],
+	], false );
+	$colors = rdp_rest( 'GET', '/rdp/v1/actions/gv_colors/preview' )->get_data()['counts'];
+	rdp_assert_true( in_array( [ 'label' => 'Colors: modes', 'value' => 1 ], $colors, true ) );
+	rdp_assert_same( 1, array_sum( wp_list_pluck( $colors, 'value' ) ) );
+	$fonts = rdp_rest( 'GET', '/rdp/v1/actions/gv_fonts/preview' )->get_data()['counts'];
+	rdp_assert_true( in_array( [ 'label' => 'Fonts: groups', 'value' => 2 ], $fonts, true ) );
+	$all = rdp_rest( 'GET', '/rdp/v1/actions/gv_all/preview' )->get_data()['counts'];
+	rdp_assert_true( in_array( [ 'label' => 'Variable modes', 'value' => 1 ], $all, true ) );
+	rdp_assert_true( in_array( [ 'label' => 'Variable groups', 'value' => 2 ], $all, true ) );
+}
+
+function test_rest_cache_step_failure_returns_500() {
+	rdp_as_admin();
+	$boom = static function () {
+		throw new RuntimeException( 'cache boom' );
+	};
+	add_action( 'rdp_caches_cleared', $boom );
+	try {
+		$res = rdp_rest( 'POST', '/rdp/v1/actions/gv_gradients/steps/cache' );
+	} finally {
+		remove_action( 'rdp_caches_cleared', $boom );
+	}
+	rdp_assert_same( 500, $res->get_status() );
+	rdp_assert_same( 'rdp_step_failed', $res->get_data()['code'] );
+}

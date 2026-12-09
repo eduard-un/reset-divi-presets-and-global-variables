@@ -1,6 +1,6 @@
 <?php
 /**
- * Reset operations for Divi presets (and, later, variables).
+ * Reset operations for Divi presets, global variables, modes and groups.
  */
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -141,6 +141,22 @@ final class RDP_Resetter {
 
 	private static function count_config_type( $c ): int {
 		return is_array( $c ) ? self::count_list( $c, 'modes' ) + self::count_list( $c, 'groups' ) : 0;
+	}
+
+	/**
+	 * Modes and groups configured for one variable type.
+	 *
+	 * @return array{modes:int,groups:int}
+	 */
+	public static function count_type_configuration( string $type ): array {
+		if ( ! in_array( $type, self::TYPES, true ) ) {
+			throw new InvalidArgumentException( 'Unknown variable type: ' . $type );
+		}
+		$c = RDP_Store::get( 'variable_configuration' )[ $type ] ?? null;
+		if ( ! is_array( $c ) ) {
+			return [ 'modes' => 0, 'groups' => 0 ];
+		}
+		return [ 'modes' => self::count_list( $c, 'modes' ), 'groups' => self::count_list( $c, 'groups' ) ];
 	}
 
 	public static function remove_type_configuration( string $type ): int {
@@ -300,6 +316,10 @@ final class RDP_Resetter {
 
 	private static function customizer_color_needs_restore( string $key, string $default ): bool {
 		$value = RDP_Store::theme_get( $key );
+		if ( null === $value ) {
+			// Missing key: Divi already falls back to the default.
+			return false;
+		}
 		return ! is_string( $value ) || strtolower( trim( $value ) ) !== $default;
 	}
 

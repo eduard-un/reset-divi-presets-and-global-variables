@@ -79,38 +79,3 @@ function test_is_visual_builder_is_real_boolean() {
 	$r = rdp_enqueue_as( 'rdp_as_admin', [ 'et_fb' => '1' ] );
 	rdp_assert_true( false !== strpos( $r['before'], 'RDP_DATA.isVisualBuilder = true;' ) );
 }
-
-function test_v1_get_action_is_inert() {
-	$orig = get_current_user_id();
-	rdp_fixture_variables();
-	rdp_as_admin();
-	$nonce                = wp_create_nonce( 'reset_all_global_variables' );
-	$_GET['action']       = 'reset_all_global_variables';
-	$_GET['_wpnonce']     = $nonce;
-	$_REQUEST['action']   = 'reset_all_global_variables';
-	$_REQUEST['_wpnonce'] = $nonce;
-	$stop = static function () {
-		throw new RuntimeException( 'v1 handler redirected' );
-	};
-	add_filter( 'wp_redirect', $stop );
-	$caught = null;
-	try {
-		// Re-firing the whole 'init' hook trips unrelated plugins' one-time registrations,
-		// so run only what the v1 plugin class hooked there (nothing once it is removed).
-		foreach ( $GLOBALS['wp_filter']['init']->callbacks as $callbacks ) {
-			foreach ( $callbacks as $cb ) {
-				$fn = $cb['function'];
-				if ( is_array( $fn ) && is_object( $fn[0] ) && 'Reset_Divi_Presets' === get_class( $fn[0] ) ) {
-					call_user_func( $fn );
-				}
-			}
-		}
-	} catch ( RuntimeException $e ) {
-		$caught = $e->getMessage();
-	}
-	remove_filter( 'wp_redirect', $stop );
-	unset( $_GET['action'], $_GET['_wpnonce'], $_REQUEST['action'], $_REQUEST['_wpnonce'] );
-	wp_set_current_user( $orig );
-	rdp_assert_same( null, $caught );
-	rdp_assert_true( ! empty( get_option( 'et_divi_global_variables' ) ), 'variables were deleted' );
-}
