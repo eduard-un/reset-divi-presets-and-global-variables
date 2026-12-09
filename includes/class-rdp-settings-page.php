@@ -58,9 +58,7 @@ class RDP_Settings_Page {
 		if ( self::HOOK !== $hook || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		if ( ! wp_script_is( 'rdp-keys', 'registered' ) ) {
-			wp_register_script( 'rdp-keys', RDP_URL . 'assets/js/rdp-keys.js', [], RDP_VERSION, true );
-		}
+		RDP_Admin_Bar::register_keys();
 		wp_enqueue_style( 'rdp-settings', RDP_URL . 'assets/css/rdp-settings.css', [], RDP_VERSION );
 		wp_enqueue_script( 'rdp-settings', RDP_URL . 'assets/js/rdp-settings.js', [ 'rdp-keys' ], RDP_VERSION, true );
 

@@ -66,12 +66,22 @@ class RDP_Admin_Bar {
 		}
 	}
 
+	/**
+	 * Register (not enqueue) the shared key helper. Safe to call repeatedly.
+	 */
+	public static function register_keys(): void {
+		if ( ! wp_script_is( 'rdp-keys', 'registered' ) ) {
+			wp_register_script( 'rdp-keys', RDP_URL . 'assets/js/rdp-keys.js', [], RDP_VERSION, true );
+		}
+	}
+
 	public static function enqueue(): void {
 		if ( ! is_admin_bar_showing() || ! self::is_allowed() ) {
 			return;
 		}
 
-		wp_enqueue_script( 'rdp-keys', RDP_URL . 'assets/js/rdp-keys.js', [], RDP_VERSION, true );
+		self::register_keys();
+		wp_enqueue_script( 'rdp-keys' );
 		wp_enqueue_script( 'rdp-ui', RDP_URL . 'assets/js/rdp-ui.js', [ 'rdp-keys' ], RDP_VERSION, true );
 		wp_localize_script( 'rdp-ui', 'RDP_DATA', [
 			'restRoot'        => esc_url_raw( rest_url( 'rdp/v1/' ) ),

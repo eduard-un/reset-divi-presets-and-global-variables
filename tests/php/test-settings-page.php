@@ -46,13 +46,61 @@ function test_settings_save_denied_for_editor() {
 }
 
 function test_settings_menu_registered_and_assets() {
-	$uid = rdp_as_admin();
+	rdp_as_admin();
 	rdp_assert_true( false !== has_action( 'admin_post_rdp_save_shortcuts' ) );
 	rdp_assert_true( false !== has_action( 'admin_post_rdp_reset_shortcuts' ) );
+
+	global $submenu;
+	$orig_submenu = $submenu;
+	$orig_menu    = $GLOBALS['menu'] ?? null;
+	$orig_parent  = $GLOBALS['admin_page_hooks'] ?? null;
+	try {
+		RDP_Settings_Page::add_menu();
+		$found = null;
+		foreach ( (array) ( $submenu['tools.php'] ?? [] ) as $item ) {
+			if ( 'reset-divi-presets' === $item[2] ) {
+				$found = $item;
+			}
+		}
+		rdp_assert_true( null !== $found, 'page registered under Tools' );
+		rdp_assert_same( 'manage_options', $found[1] );
+	} finally {
+		$submenu = $orig_submenu;
+		if ( null !== $orig_parent ) {
+			$GLOBALS['admin_page_hooks'] = $orig_parent;
+		}
+		if ( null !== $orig_menu ) {
+			$GLOBALS['menu'] = $orig_menu;
+		}
+	}
+
+	try {
+		RDP_Settings_Page::enqueue( 'index.php' );
+		rdp_assert_true( ! wp_script_is( 'rdp-settings', 'enqueued' ), 'not enqueued on other pages' );
+		RDP_Settings_Page::enqueue( 'tools_page_reset-divi-presets' );
+		rdp_assert_true( wp_script_is( 'rdp-settings', 'enqueued' ), 'enqueued on own page' );
+		rdp_assert_true( in_array( 'rdp-keys', wp_scripts()->registered['rdp-settings']->deps, true ), 'depends on rdp-keys' );
+	} finally {
+		wp_dequeue_script( 'rdp-settings' );
+		wp_deregister_script( 'rdp-settings' );
+		wp_dequeue_script( 'rdp-keys' );
+		wp_deregister_script( 'rdp-keys' );
+		wp_dequeue_style( 'rdp-settings' );
+		wp_deregister_style( 'rdp-settings' );
+	}
+
 	ob_start();
 	RDP_Settings_Page::render();
 	$html = ob_get_clean();
 	rdp_assert_true( false !== strpos( $html, 'name="rdp_shortcuts[palette]"' ), 'palette field' );
 	rdp_assert_true( false !== strpos( $html, 'name="rdp_shortcuts[gv_all]"' ), 'action field' );
 	rdp_assert_true( false !== strpos( $html, 'rdp_reset_shortcuts' ), 'reset form' );
+
+	$pos = [];
+	foreach ( [ 'Presets', 'Global Variables', 'Modes &amp; Groups' ] as $head ) {
+		$at = strpos( $html, '<th colspan="3">' . $head . '</th>' );
+		rdp_assert_true( false !== $at, "header $head" );
+		$pos[] = $at;
+	}
+	rdp_assert_true( $pos[0] < $pos[1] && $pos[1] < $pos[2], 'group header order' );
 }

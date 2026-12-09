@@ -71,9 +71,10 @@
 		if (recording) {
 			recording.visible.classList.remove('rdp-recording');
 			show(recording);
-			recording.visible.removeEventListener('keydown', onKey, true);
+			window.removeEventListener('keydown', onKey, true);
 			recording.visible.removeEventListener('blur', stop);
 			recording = null;
+			refresh();
 		}
 	}
 
@@ -82,17 +83,18 @@
 			return;
 		}
 		var p = recording;
-		if ('Tab' === e.key && !e.ctrlKey && !e.altKey && !e.metaKey) {
+		if ('Tab' === e.key && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
 			stop();
 			return;
 		}
 		e.preventDefault();
 		e.stopPropagation();
+		e.stopImmediatePropagation();
 		if ('Escape' === e.key) {
 			stop();
 			return;
 		}
-		if ('Backspace' === e.key) {
+		if ('Backspace' === e.key && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
 			p.hidden.value = '';
 			stop();
 			refresh();
@@ -118,7 +120,7 @@
 		p.visible.value = '';
 		p.visible.placeholder = T.recording;
 		p.visible.classList.add('rdp-recording');
-		p.visible.addEventListener('keydown', onKey, true);
+		window.addEventListener('keydown', onKey, true);
 		p.visible.addEventListener('blur', stop);
 		p.visible.focus();
 	}
