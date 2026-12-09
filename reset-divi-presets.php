@@ -15,6 +15,12 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
+define( 'RDP_VERSION', '1.0.0' );
+define( 'RDP_FILE', __FILE__ );
+define( 'RDP_DIR', plugin_dir_path( __FILE__ ) );
+
+require_once RDP_DIR . 'includes/class-rdp-store.php';
+
 /**
  * Block activation if the Divi theme is not active.
  */
