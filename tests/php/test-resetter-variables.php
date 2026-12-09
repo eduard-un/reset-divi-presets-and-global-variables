@@ -1,30 +1,4 @@
 <?php
-function rdp_fixture_variables() {
-	$opts = get_option( 'et_divi' );
-	$opts = is_array( $opts ) ? $opts : [];
-	$opts['divi_color_palette'] = '#111|#222';
-	update_option( 'et_divi', $opts );
-	update_option( 'et_divi_global_variables', [
-		'numbers'   => [ 'gvid-n1' => [ 'id' => 'gvid-n1', 'value' => '10px', 'status' => 'active' ], 'gvid-n2' => [ 'id' => 'gvid-n2', 'value' => '2', 'status' => 'archived' ] ],
-		'gradients' => [ 'gvid-g1' => [ 'id' => 'gvid-g1', 'value' => 'x', 'status' => 'archived' ] ],
-		'fonts'     => [ 'gvid-f1' => [ 'id' => 'gvid-f1', 'value' => 'Inter', 'status' => 'active' ] ],
-	], false );
-	RDP_Store::theme_set( 'et_global_data', [ 'global_colors' => [
-		'gcid-a' => [ 'id' => 'gcid-a', 'color' => '#000', 'status' => 'active' ],
-		'gcid-b' => [ 'id' => 'gcid-b', 'color' => '#111', 'status' => 'inactive' ],
-	] ] );
-	RDP_Store::theme_set( 'et_global_colors', [ 'gcid-old' => [ 'color' => '#fff' ] ] );
-	update_option( 'et_divi_variable_configuration', [
-		'numbers' => [ 'defaultModeId' => 'vm-desk', 'modes' => [
-			[ 'id' => 'vm-desk', 'enabled' => true, 'definitions' => [ 'gvid-n1' => '12px', 'gvid-gone' => '1px' ] ],
-			[ 'id' => 'vm-mob',  'enabled' => true, 'definitions' => [ 'gvid-n1' => '8px' ] ],
-		], 'groups' => [ [ 'id' => 'vg-sp', 'label' => 'Spacing', 'variableIds' => [ 'gvid-n1' ] ] ] ],
-		'colors'  => [ 'defaultModeId' => 'vm-light', 'modes' => [
-			[ 'id' => 'vm-light', 'enabled' => true, 'definitions' => [ 'gcid-a' => '#222', 'gcid-primary-color' => '#f00' ] ],
-		], 'groups' => [] ],
-	], false );
-}
-
 function test_remove_variable_type_removes_archived_too() {
 	rdp_fixture_variables();
 	rdp_assert_same( 1, RDP_Resetter::remove_variable_type( 'gradients' ) );
@@ -112,12 +86,25 @@ function test_bake_writes_default_mode_values() {
 
 function test_bake_skips_missing_and_customizer_ids() {
 	rdp_fixture_variables();
+	$data = RDP_Store::theme_get( 'et_global_data' );
+	$data['global_colors']['gcid-primary-color'] = [ 'id' => 'gcid-primary-color', 'color' => '#00f', 'status' => 'active' ];
+	RDP_Store::theme_set( 'et_global_data', $data );
+	$vars = RDP_Store::get( 'global_variables' );
+	$vars['fonts']['--et_global_heading_font'] = [ 'id' => '--et_global_heading_font', 'value' => 'Original', 'status' => 'active' ];
+	update_option( 'et_divi_global_variables', $vars, false );
+	$config = RDP_Store::get( 'variable_configuration' );
+	$config['fonts'] = [ 'defaultModeId' => 'vm-f', 'modes' => [
+		[ 'id' => 'vm-f', 'enabled' => true, 'definitions' => [ '--et_global_heading_font' => 'Changed' ] ],
+	], 'groups' => [] ];
+	update_option( 'et_divi_variable_configuration', $config, false );
+
 	rdp_assert_same( 2, RDP_Resetter::count_bakeable() );
 	RDP_Resetter::bake_default_modes();
 	$vars   = RDP_Store::get( 'global_variables' );
 	$colors = RDP_Store::theme_get( 'et_global_data' );
 	rdp_assert_same( false, isset( $vars['numbers']['gvid-gone'] ) );
-	rdp_assert_same( false, isset( $colors['global_colors']['gcid-primary-color'] ) );
+	rdp_assert_same( '#00f', $colors['global_colors']['gcid-primary-color']['color'] );
+	rdp_assert_same( 'Original', $vars['fonts']['--et_global_heading_font']['value'] );
 	rdp_assert_same( 0, RDP_Resetter::count_bakeable() );
 }
 

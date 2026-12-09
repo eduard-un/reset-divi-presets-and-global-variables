@@ -63,6 +63,8 @@ function rdp_as_editor(): int {
 	return rdp_user_with_role( 'editor' );
 }
 
+require __DIR__ . '/fixtures.php';
+
 foreach ( glob( __DIR__ . '/test-*.php' ) as $rdp_file ) {
 	require $rdp_file;
 }
@@ -82,6 +84,7 @@ if ( ! $rdp_tests ) {
 
 $rdp_failed = 0;
 foreach ( $rdp_tests as $rdp_test ) {
+	$rdp_opts_snapshot = $GLOBALS['et_theme_options'] ?? null;
 	$wpdb->query( 'START TRANSACTION' );
 	set_error_handler( static function ( $no, $str, $file, $line ) {
 		if ( ! ( error_reporting() & $no ) ) {
@@ -98,6 +101,11 @@ foreach ( $rdp_tests as $rdp_test ) {
 	}
 	restore_error_handler();
 	$wpdb->query( 'ROLLBACK' );
+	if ( null === $rdp_opts_snapshot ) {
+		unset( $GLOBALS['et_theme_options'] );
+	} else {
+		$GLOBALS['et_theme_options'] = $rdp_opts_snapshot;
+	}
 	wp_cache_flush();
 	wp_set_current_user( 0 );
 }
