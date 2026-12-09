@@ -70,7 +70,7 @@ class RDP_Shortcuts {
 			if ( ! is_string( $combo ) || ! self::is_valid( $combo ) ) {
 				return new WP_Error(
 					'rdp_invalid_shortcut',
-					__( 'That shortcut is not valid. Use Ctrl, Alt or Meta plus one key.', 'reset-divi-presets' ),
+					__( 'That shortcut is not valid. Use Ctrl, Alt or Cmd/Win (Meta) plus one key.', 'reset-divi-presets' ),
 					[ 'status' => 400, 'action' => $id ]
 				);
 			}

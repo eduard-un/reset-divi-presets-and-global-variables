@@ -3,6 +3,7 @@
  * Plugin Name:       Reset Divi Presets
  * Description:       Adds an admin bar menu to reset Divi 5 presets, global variables, variable modes and groups (and Divi 4 presets), with confirmation, progress and customizable keyboard shortcuts.
  * Version:           2.0.0
+ * Requires PHP:      7.1
  * Author:            Eduard Ungureanu
  * Author URI:        https://github.com/eduard-un/reset-divi-presets-and-global-variables
  * License:           GPL-2.0+
@@ -44,6 +45,10 @@ function rdp_activation_check() {
 		);
 	}
 }
+
+add_action( 'init', static function () {
+	load_plugin_textdomain( 'reset-divi-presets', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+} );
 
 RDP_Admin_Bar::init();
 RDP_Settings_Page::init();

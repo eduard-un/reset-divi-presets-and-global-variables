@@ -2,7 +2,8 @@
 
 - **Author:** Eduard Ungureanu
 - **Version:** 2.0.0
-- **Requires:** Divi 5 (Divi 4 is supported for the legacy preset reset only)
+- **Requires:** Divi 5.0 or later; tested with Divi 5.20.1 (Divi 4 is supported for the legacy preset reset only)
+- **Requires PHP:** 7.1
 - **Capability:** `manage_options` (administrators)
 - **License:** GPLv2 or later ([license text](https://www.gnu.org/licenses/gpl-2.0.html))
 
@@ -42,14 +43,14 @@ Reset Divi Presets
 
 ## What each reset removes
 
-Option names below are `et_divi_*` rows in `wp_options` (the prefix follows the Divi shortname).
+Names starting with `et_divi_` below are rows in `wp_options` (the prefix follows the Divi shortname). Names written as `et_divi['key']` are keys inside the `et_divi` theme options array, which is a single `wp_options` row.
 
 | Action | Removes |
 |---|---|
-| Reset Element Presets | `module` presets in `et_divi_builder_global_presets_d5`, plus the legacy Divi 4 preset data (`…_global_presets_ng` and its history) so it cannot re-migrate as element presets |
+| Reset Element Presets | `module` presets in `et_divi_builder_global_presets_d5`, plus the legacy Divi 4 preset data (`…_global_presets_ng` and its history) so it cannot re-migrate as element presets. Also sets `et_divi_builder_is_legacy_presets_imported_to_d5` to `yes` |
 | Reset Option Group Presets | `group` presets in `et_divi_builder_global_presets_d5` |
-| Reset All Presets | the whole `et_divi_builder_global_presets_d5` option plus the same legacy Divi 4 data |
-| Reset Global Colors | colors in `et_divi['et_global_data']` (left present but empty) and `et_global_colors`, plus the color modes and groups in `et_divi_variable_configuration` |
+| Reset All Presets | the whole `et_divi_builder_global_presets_d5` option plus the same legacy Divi 4 data, and sets `et_divi_builder_is_legacy_presets_imported_to_d5` to `yes` |
+| Reset Global Colors | colors in `et_divi['et_global_data']` (left present but empty) and `et_divi['et_global_colors']`, plus the color modes and groups in `et_divi_variable_configuration` |
 | Reset Global Fonts / Gradients / Images / Links / Numbers / Text | that type's entries (active and archived) in `et_divi_global_variables`, plus that type's modes and groups in `et_divi_variable_configuration` |
 | Reset All Global Variables | all of the above: colors, `et_divi_global_variables` and `et_divi_variable_configuration`. A final step (`colors.customizer`, "Restoring default theme colors") also sets the five Customizer-backed theme colors in `et_divi` back to Divi's defaults: `accent_color` `#2ea3f2`, `secondary_accent_color` `#2ea3f2`, `header_color` `#666666`, `font_color` `#666666`, `link_color` `#2ea3f2` |
 | Reset Variable Modes | every mode and default-mode setting in `et_divi_variable_configuration`. Each variable first keeps its default-mode value as its base value, so the site looks the same. Groups are kept |
@@ -64,15 +65,15 @@ Never touched: page and post content, the Divi Customizer fonts, and `et_divi['d
 
 Clicking a menu item or using a shortcut opens a popup:
 
-1. **Confirm** - what will be removed (counts) and the warnings below. Esc cancels.
+1. **Confirm** - what will be removed (counts, including modes and groups) and the warnings below. Esc cancels.
 2. **Progress** - each step is listed with a progress bar. On an error you can retry the step or close.
-3. **Result** - a summary of what was removed. In the Visual Builder the builder then reloads.
+3. **Result** - a summary of how many items were reset. In the Visual Builder the builder then reloads.
 
 ## Keyboard shortcuts
 
 - **Alt+Shift+R** (Option+Shift+R on Mac) opens a command palette listing every available action. Type to filter, use the arrow keys and Enter to run one.
 - Every individual action is **unassigned by default**. Assign shortcuts at **Tools -> Reset Divi Presets** (press the keys in the Record field, Backspace clears). Shortcuts are stored per user.
-- A shortcut needs Ctrl, Alt or Cmd plus a key. Duplicates inside the plugin are blocked; combos Divi, the browser or the OS commonly use give a warning.
+- A shortcut needs Ctrl, Alt or Cmd/Win (Meta) plus a key. Duplicates inside the plugin are blocked; combos Divi, the browser or the OS commonly use give a warning.
 - Shortcuts are ignored while you type in a field, unless they use Alt together with Ctrl or Cmd.
 
 ## Warnings

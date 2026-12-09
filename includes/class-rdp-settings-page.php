@@ -19,6 +19,10 @@ class RDP_Settings_Page {
 	}
 
 	public static function add_menu(): void {
+		// Without Divi the action list is empty, and saving would erase stored shortcuts.
+		if ( '' === RDP_Actions::context() ) {
+			return;
+		}
 		add_management_page(
 			__( 'Reset Divi Presets', 'reset-divi-presets' ),
 			__( 'Reset Divi Presets', 'reset-divi-presets' ),
@@ -72,7 +76,7 @@ class RDP_Settings_Page {
 				'record'      => __( 'Record', 'reset-divi-presets' ),
 				'recording'   => __( 'Press a shortcut…', 'reset-divi-presets' ),
 				'clear'       => __( 'Clear', 'reset-divi-presets' ),
-				'invalid'     => __( 'Use Ctrl, Alt or ⌘ plus a key.', 'reset-divi-presets' ),
+				'invalid'     => __( 'Use Ctrl, Alt or Cmd/Win (Meta) plus a key.', 'reset-divi-presets' ),
 				/* translators: %s: action label */
 				'duplicate'   => __( 'Already used by %s', 'reset-divi-presets' ),
 				'reserved'    => __( 'Also used by your browser or Divi', 'reset-divi-presets' ),
@@ -151,7 +155,7 @@ class RDP_Settings_Page {
 			if ( 'rdp_duplicate_shortcut' === $code ) {
 				$msg = __( 'Each shortcut can only be assigned once.', 'reset-divi-presets' );
 			} else {
-				$msg = __( 'That shortcut is not valid. Use Ctrl, Alt or Meta plus one key.', 'reset-divi-presets' );
+				$msg = __( 'That shortcut is not valid. Use Ctrl, Alt or Cmd/Win (Meta) plus one key.', 'reset-divi-presets' );
 			}
 			if ( '' !== $name ) {
 				$msg .= ' (' . $name . ')';

@@ -104,3 +104,28 @@ function test_settings_menu_registered_and_assets() {
 	}
 	rdp_assert_true( $pos[0] < $pos[1] && $pos[1] < $pos[2], 'group header order' );
 }
+
+function test_settings_menu_not_registered_without_divi() {
+	rdp_as_admin();
+	set_current_screen( 'dashboard' );
+	$has = static function (): bool {
+		foreach ( $GLOBALS['submenu']['tools.php'] ?? [] as $item ) {
+			if ( RDP_Settings_Page::SLUG === $item[2] ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	$not_divi = static function () {
+		return 'twentytwentyfive';
+	};
+	add_filter( 'pre_option_template', $not_divi );
+	try {
+		RDP_Settings_Page::add_menu();
+		rdp_assert_same( false, $has() );
+	} finally {
+		remove_filter( 'pre_option_template', $not_divi );
+	}
+	RDP_Settings_Page::add_menu();
+	rdp_assert_true( $has() );
+}

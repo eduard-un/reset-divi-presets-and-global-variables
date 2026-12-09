@@ -5,6 +5,8 @@
  *
  * Run: cd ~/Herd/d5 && wp eval-file wp-content/plugins/reset-divi-presets-and-global-variables-main/docs/superpowers/testing/rdp-seed-gradients.php
  */
+defined( 'ABSPATH' ) || exit;
+
 $o              = get_option( 'et_divi_global_variables', [] );
 $o['gradients'] = array_merge(
 	$o['gradients'] ?? [],
