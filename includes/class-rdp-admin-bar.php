@@ -99,6 +99,23 @@ class RDP_Admin_Bar {
 			'cancel'        => __( 'Cancel', 'reset-divi-presets' ),
 			'close'         => __( 'Close', 'reset-divi-presets' ),
 			'settings'      => __( 'Settings', 'reset-divi-presets' ),
+			'loading'          => __( 'Loading…', 'reset-divi-presets' ),
+			'none'             => __( 'None', 'reset-divi-presets' ),
+			'nothingToReset'   => __( 'Nothing to reset.', 'reset-divi-presets' ),
+			'retry'            => __( 'Retry', 'reset-divi-presets' ),
+			'errorGeneric'     => __( 'Something went wrong. Please try again.', 'reset-divi-presets' ),
+			/* translators: %d: number of items removed */
+			'doneRemoved'      => __( 'Done. %d items removed.', 'reset-divi-presets' ),
+			'doneNothing'      => __( 'Done. Nothing needed removing.', 'reset-divi-presets' ),
+			'reloading'        => __( 'Reloading builder…', 'reset-divi-presets' ),
+			'paletteTitle'     => __( 'Reset Divi Presets', 'reset-divi-presets' ),
+			'paletteSearch'    => __( 'Search resets…', 'reset-divi-presets' ),
+			'noResults'        => __( 'No matching resets.', 'reset-divi-presets' ),
+			'customizeShortcuts' => __( 'Customize shortcuts', 'reset-divi-presets' ),
+			'groupPresets'     => __( 'Presets', 'reset-divi-presets' ),
+			'groupVariables'   => __( 'Global Variables', 'reset-divi-presets' ),
+			'groupModes'       => __( 'Modes & Groups', 'reset-divi-presets' ),
+			'groupD4'          => __( 'Divi 4', 'reset-divi-presets' ),
 		];
 	}
 }
